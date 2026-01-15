@@ -21,7 +21,6 @@ export class HUD extends Container {
     private timeBar: Graphics;
     private timeBarBg: Graphics;
     private dayNightIcon: Graphics;
-    private dayNightIcon: Graphics;
     private bossWarning: Text;
     private minimapBg: Graphics;
     private minimapContent: Graphics;

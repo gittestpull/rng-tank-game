@@ -6,6 +6,7 @@ import type { TankData } from '../data/tanks';
 import { ITEMS } from '../data/items';
 import type { ItemData } from '../data/items';
 import { PlayerTank } from '../entities/PlayerTank';
+import { SaveManager } from '../systems/SaveManager';
 
 type ShopTab = 'tanks' | 'upgrades' | 'items' | 'passive';
 
@@ -266,9 +267,26 @@ export class ShopUI extends Container {
 
         // Price / Buy button
         const isOwned = this.player.tankData.id === tank.id;
+        const saveManager = SaveManager.getInstance();
+        const isUnlocked = saveManager.getData().unlockedTanks.includes(tank.id);
         const canAfford = this.coins.value >= tank.price;
 
-        if (isOwned) {
+        if (!isUnlocked) {
+            const lockedText = new Text({
+                text: '🔒 잠김',
+                style: new TextStyle({
+                    fontFamily: 'Noto Sans KR, sans-serif',
+                    fontSize: 14,
+                    fill: '#718096',
+                })
+            });
+            lockedText.x = 200;
+            lockedText.y = 55;
+            container.addChild(lockedText);
+
+            // Dim the container
+            container.alpha = 0.5;
+        } else if (isOwned) {
             const owned = new Text({
                 text: '장착중',
                 style: new TextStyle({

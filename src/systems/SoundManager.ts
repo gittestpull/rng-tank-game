@@ -30,7 +30,7 @@ export class SoundManager {
         // console.log(`[SoundManager] Playing BGM: ${type}`);
     }
 
-    public playSFX(name: 'shoot' | 'explosion' | 'hit' | 'collect' | 'ui_click' | 'powerup'): void {
+    public playSFX(name: 'shoot' | 'explosion' | 'hit' | 'collect' | 'ui_click' | 'powerup' | 'critical_hit' | 'level_up' | 'game_over' | 'low_hp'): void {
         if (!this.sfxEnabled) return;
 
         // Placeholder for SFX logic

@@ -110,5 +110,20 @@ export class Bullet extends Container {
     public getRadius(): number {
         return 5;
     }
+
+    public reset(x: number, y: number, direction: number, damage: number, isPlayerBullet: boolean, hasNightVision: boolean, customColor: number | null): void {
+        this.x = x;
+        this.y = y;
+        this.direction = direction;
+        this.rotation = direction; // Don't forget visual rotation
+        this.damage = damage;
+        this.isPlayerBullet = isPlayerBullet;
+        this.hasNightVision = hasNightVision;
+        this.customColor = customColor;
+        this.speed = GAME_CONFIG.BULLET_SPEED;
+
+        // Redraw to apply potential color changes
+        this.draw();
+    }
 }
 

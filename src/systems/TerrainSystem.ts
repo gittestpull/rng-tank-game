@@ -123,6 +123,55 @@ export class TerrainSystem {
 
         // Add bush clusters
         this.addBushClusters();
+        this.addBushClusters();
+    }
+
+    public loadTerrain(flatCells: { x: number, y: number, type: string }[]): void {
+        // Reconstruct 2D array from flat list
+        this.cells = [];
+        for (let row = 0; row < this.rows; row++) {
+            this.cells[row] = [];
+            for (let col = 0; col < this.cols; col++) {
+                // Find matching cell or default?
+                // Since flat list is ordered (row-major), we can just pop or index.
+                // Indexing is safer: index = row * cols + col
+                const index = row * this.cols + col;
+                if (index < flatCells.length) {
+                    const flat = flatCells[index];
+                    this.cells[row][col] = {
+                        x: flat.x,
+                        y: flat.y,
+                        width: this.cellSize,
+                        height: this.cellSize,
+                        type: flat.type as TerrainType, // Cast string to enum
+                    };
+                } else {
+                    // Fallback if data missing
+                    this.cells[row][col] = {
+                        x: col * this.cellSize,
+                        y: row * this.cellSize,
+                        width: this.cellSize,
+                        height: this.cellSize,
+                        type: TerrainType.DIRT,
+                    };
+                }
+            }
+        }
+    }
+
+    public getCellsPlain(): { x: number, y: number, type: string }[] {
+        const flatList: { x: number, y: number, type: string }[] = [];
+        for (let row = 0; row < this.rows; row++) {
+            for (let col = 0; col < this.cols; col++) {
+                const cell = this.cells[row][col];
+                flatList.push({
+                    x: cell.x,
+                    y: cell.y,
+                    type: cell.type
+                });
+            }
+        }
+        return flatList;
     }
 
     private generateTerrainType(col: number, row: number): TerrainType {

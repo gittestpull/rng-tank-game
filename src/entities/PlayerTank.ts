@@ -10,6 +10,7 @@ interface KeyState {
 
 export class PlayerTank extends Tank {
     // Tank data is inherited from Tank class
+    public tankType: string;
 
     private keys: KeyState = {
         up: false,
@@ -17,6 +18,10 @@ export class PlayerTank extends Tank {
         left: false,
         right: false,
     };
+
+    // Joystick Input
+    public joystickX: number = 0;
+    public joystickY: number = 0;
 
     public lastShootTime: number = 0;
     public abilityActive: boolean = false;
@@ -31,8 +36,12 @@ export class PlayerTank extends Tank {
     // Terrain speed multiplier (set by Game based on current terrain)
     public terrainSpeedMultiplier: number = 1.0;
 
+    // Global speed multiplier (events, items)
+    public speedMultiplier: number = 1.0;
+
     constructor(tankId: string = 'basic') {
         super(tankId);
+        this.tankType = tankId;
         this.setupControls();
     }
 
@@ -101,7 +110,13 @@ export class PlayerTank extends Tank {
         if (this.keys.left) dx -= 1;
         if (this.keys.right) dx += 1;
 
-        // Normalize diagonal movement
+        // Apply Joystick Input
+        if (this.joystickX !== 0 || this.joystickY !== 0) {
+            dx += this.joystickX;
+            dy += this.joystickY;
+        }
+
+        // Normalize diagonal movement (only if keyboard or combined magnitude > 1)
         if (dx !== 0 && dy !== 0) {
             const len = Math.sqrt(dx * dx + dy * dy);
             dx /= len;

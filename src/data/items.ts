@@ -106,6 +106,24 @@ export const ITEMS: ItemData[] = [
         value: 100,
         icon: '✨',
     },
+    {
+        id: 'nuke',
+        name: '핵폭탄',
+        description: '화면의 모든 적을 제거',
+        price: 600,
+        type: 'special',
+        value: 9999,
+        icon: '☢️',
+    },
+    {
+        id: 'freeze',
+        name: '시간 정지',
+        description: '5초간 모든 적 정지',
+        price: 400,
+        type: 'special',
+        value: 5000,
+        icon: '❄️',
+    },
 
     // 패시브 아이템 (영구 효과)
     {

@@ -1,4 +1,4 @@
-import { Container, Graphics, Text, TextStyle } from 'pixi.js';
+import { Container, Graphics, Text, TextStyle, ColorMatrixFilter } from 'pixi.js';
 
 interface Particle {
     sprite: Graphics;
@@ -176,5 +176,38 @@ export class FXManager {
     public shakeScreen(intensity: number, duration: number): void {
         this.shakeIntensity = intensity;
         this.shakeDuration = duration;
+    }
+
+    public flashSprite(sprite: Container, duration: number = 100): void {
+        const originalTint = (sprite as any).tint ?? 0xFFFFFF;
+        // Check if it has tint property, otherwise maybe children?
+        // Most PIXI containers don't have tint, but Graphics/Sprite do.
+        // Our EnemyTank is a Container with children.
+        // We should tint its children (body, turret, barrel) or overlay a white graphic.
+
+        // Simpler approach: Set tint of children logic
+        sprite.children.forEach((child: any) => {
+            if (child.tint !== undefined) {
+                child.originalTint = child.tint; // Store original
+                child.tint = 0xFFFFFF; // Flash white (actually 0xFFFFFF is default, so this might not work if they are already colored)
+                // To make it flash WHITE, usually we need a ColorMatrixFilter with brightness, or tint 0xFFFFFF if texture is white.
+                // But we are using Graphics with fill color.
+                // Graphics tint multiplies the color. 
+                // If we want it to look white, we might need to add a filter.
+                // Let's use ColorMatrixFilter for brightness boost.
+            }
+        });
+
+        // Filter approach
+        const filter = new ColorMatrixFilter();
+        filter.brightness(3, false); // Boost brightness
+
+        const existingFilters = sprite.filters || [];
+        sprite.filters = [...existingFilters, filter];
+
+        setTimeout(() => {
+            const currentFilters = sprite.filters || [];
+            sprite.filters = currentFilters.filter(f => f !== filter);
+        }, duration);
     }
 }

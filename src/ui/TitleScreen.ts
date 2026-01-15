@@ -1,14 +1,18 @@
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { GAME_CONFIG } from '../utils/constants';
+import { SaveManager } from '../systems/SaveManager';
 
 export class TitleScreen extends Container {
     private onStart: () => void;
     private onUpgrade: () => void;
+    private onContinue?: () => void;
 
-    constructor(onStart: () => void, onUpgrade: () => void) {
+    constructor(onStart: () => void, onUpgrade: () => void, onContinue?: () => void) {
         super();
+        console.log('TitleScreen: Constructor');
         this.onStart = onStart;
         this.onUpgrade = onUpgrade;
+        this.onContinue = onContinue;
         this.create();
     }
 
@@ -81,10 +85,23 @@ export class TitleScreen extends Container {
         desc.y = GAME_CONFIG.CANVAS_HEIGHT / 2 + 40;
         this.addChild(desc);
 
-        // Start button
+        // Check for saved run
+        const hasSave = SaveManager.getInstance().hasRunData();
+        let startBtnX = GAME_CONFIG.CANVAS_WIDTH / 2;
+        let continueBtnX = GAME_CONFIG.CANVAS_WIDTH / 2;
+
+        let btnY = GAME_CONFIG.CANVAS_HEIGHT / 2 + 150;
+
+        if (hasSave && this.onContinue) {
+            // If save exists, place side-by-side
+            startBtnX = GAME_CONFIG.CANVAS_WIDTH / 2 - 130;
+            continueBtnX = GAME_CONFIG.CANVAS_WIDTH / 2 + 130;
+        }
+
+        // Start button (New Game)
         const startBtn = new Container();
-        startBtn.x = GAME_CONFIG.CANVAS_WIDTH / 2;
-        startBtn.y = GAME_CONFIG.CANVAS_HEIGHT / 2 + 150;
+        startBtn.x = startBtnX;
+        startBtn.y = btnY;
 
         const btnBg = new Graphics();
         btnBg.roundRect(-120, -30, 240, 60, 10);
@@ -93,7 +110,7 @@ export class TitleScreen extends Container {
         startBtn.addChild(btnBg);
 
         const btnText = new Text({
-            text: '▶ 게임 시작',
+            text: hasSave ? '↺ 새 게임' : '▶ 게임 시작',
             style: new TextStyle({
                 fontFamily: 'Noto Sans KR, sans-serif',
                 fontSize: 24,
@@ -106,6 +123,7 @@ export class TitleScreen extends Container {
 
         startBtn.eventMode = 'static';
         startBtn.cursor = 'pointer';
+        startBtn.on('pointerdown', () => this.onStart());
         startBtn.on('pointerover', () => {
             btnBg.clear();
             btnBg.roundRect(-120, -30, 240, 60, 10);
@@ -118,13 +136,54 @@ export class TitleScreen extends Container {
             btnBg.fill({ color: 0xff6b6b });
             btnBg.stroke({ width: 3, color: 0xffffff });
         });
+        this.addChild(startBtn);
 
-        startBtn.addChild(btnBg);
+        // Continue Button (if save exists)
+        if (hasSave && this.onContinue) {
+            const continueBtn = new Container();
+            continueBtn.x = continueBtnX;
+            continueBtn.y = btnY;
 
-        // Upgrade Button
+            const contBg = new Graphics();
+            contBg.roundRect(-120, -30, 240, 60, 10);
+            contBg.fill({ color: 0x48bb78 }); // Green
+            contBg.stroke({ width: 3, color: 0xffffff });
+            continueBtn.addChild(contBg);
+
+            const contText = new Text({
+                text: '▶ 이어하기',
+                style: new TextStyle({
+                    fontFamily: 'Noto Sans KR, sans-serif',
+                    fontSize: 24,
+                    fontWeight: 'bold',
+                    fill: '#ffffff',
+                })
+            });
+            contText.anchor.set(0.5);
+            continueBtn.addChild(contText);
+
+            continueBtn.eventMode = 'static';
+            continueBtn.cursor = 'pointer';
+            continueBtn.on('pointerdown', () => this.onContinue && this.onContinue());
+            continueBtn.on('pointerover', () => {
+                contBg.clear();
+                contBg.roundRect(-120, -30, 240, 60, 10);
+                contBg.fill({ color: 0x68d391 });
+                contBg.stroke({ width: 3, color: 0xffffff });
+            });
+            continueBtn.on('pointerout', () => {
+                contBg.clear();
+                contBg.roundRect(-120, -30, 240, 60, 10);
+                contBg.fill({ color: 0x48bb78 });
+                contBg.stroke({ width: 3, color: 0xffffff });
+            });
+            this.addChild(continueBtn);
+        }
+
+        // Upgrade Button (Below start/continue)
         const upgradeBtn = new Container();
         upgradeBtn.x = GAME_CONFIG.CANVAS_WIDTH / 2;
-        upgradeBtn.y = GAME_CONFIG.CANVAS_HEIGHT / 2 + 230;
+        upgradeBtn.y = btnY + 80;
 
         const upgBg = new Graphics();
         upgBg.roundRect(-100, -25, 200, 50, 10);
@@ -148,7 +207,6 @@ export class TitleScreen extends Container {
         upgradeBtn.cursor = 'pointer';
         upgradeBtn.on('pointerdown', () => this.onUpgrade());
 
-        this.addChild(startBtn);
         this.addChild(upgradeBtn);
 
         // Controls hint
@@ -188,7 +246,11 @@ export class TitleScreen extends Container {
         const keyHandler = (e: KeyboardEvent) => {
             if (e.code === 'Enter' || e.code === 'Space') {
                 window.removeEventListener('keydown', keyHandler);
-                this.onStart();
+                if (SaveManager.getInstance().hasRunData() && this.onContinue) {
+                    this.onContinue();
+                } else {
+                    this.onStart();
+                }
             }
         };
         window.addEventListener('keydown', keyHandler);
