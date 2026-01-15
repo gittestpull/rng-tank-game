@@ -3,10 +3,12 @@ import { GAME_CONFIG } from '../utils/constants';
 
 export class TitleScreen extends Container {
     private onStart: () => void;
+    private onUpgrade: () => void;
 
-    constructor(onStart: () => void) {
+    constructor(onStart: () => void, onUpgrade: () => void) {
         super();
         this.onStart = onStart;
+        this.onUpgrade = onUpgrade;
         this.create();
     }
 
@@ -104,7 +106,6 @@ export class TitleScreen extends Container {
 
         startBtn.eventMode = 'static';
         startBtn.cursor = 'pointer';
-        startBtn.on('pointerdown', () => this.onStart());
         startBtn.on('pointerover', () => {
             btnBg.clear();
             btnBg.roundRect(-120, -30, 240, 60, 10);
@@ -118,7 +119,37 @@ export class TitleScreen extends Container {
             btnBg.stroke({ width: 3, color: 0xffffff });
         });
 
+        startBtn.addChild(btnBg);
+
+        // Upgrade Button
+        const upgradeBtn = new Container();
+        upgradeBtn.x = GAME_CONFIG.CANVAS_WIDTH / 2;
+        upgradeBtn.y = GAME_CONFIG.CANVAS_HEIGHT / 2 + 230;
+
+        const upgBg = new Graphics();
+        upgBg.roundRect(-100, -25, 200, 50, 10);
+        upgBg.fill({ color: 0x4a5568 });
+        upgBg.stroke({ width: 2, color: 0xffd700 });
+        upgradeBtn.addChild(upgBg);
+
+        const upgText = new Text({
+            text: 'UPGRADES',
+            style: new TextStyle({
+                fontFamily: 'Orbitron',
+                fontSize: 20,
+                fontWeight: 'bold',
+                fill: '#ffd700',
+            })
+        });
+        upgText.anchor.set(0.5);
+        upgradeBtn.addChild(upgText);
+
+        upgradeBtn.eventMode = 'static';
+        upgradeBtn.cursor = 'pointer';
+        upgradeBtn.on('pointerdown', () => this.onUpgrade());
+
         this.addChild(startBtn);
+        this.addChild(upgradeBtn);
 
         // Controls hint
         const controlsStyle = new TextStyle({
